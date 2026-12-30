@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: voting
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: voting
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U voting"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      SECRET_KEY: ci-only-Xq7vL2mN9pR4tW8yB3dF6hJ1kM5sZ0aC-uE_gI-oP2qT7w
+      DATABASE_URL: postgresql://voting:ci-only-password@localhost:5432/voting
+      ALLOWED_HOSTS: localhost
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - run: pip install -r requirements-dev.txt
+      - run: ruff format --check .
+      - run: ruff check .
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py test
+      - run: python manage.py check --deploy --fail-level WARNING
+      - run: pip-audit -r requirements.txt
