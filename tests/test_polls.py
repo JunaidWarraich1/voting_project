@@ -302,6 +302,14 @@ class OwnerTests(Base):
         self.assertEqual(self.poll.voting_mode, "anonymous")
         self.assertEqual(ids(self.poll), before)
 
+    def test_edit_page_locks_fields_after_a_vote(self):
+        self.client.force_login(self.owner)
+        self.assertNotContains(self.get(self.url("edit/")), "disabled")
+        self.vote(self.voter())
+        response = self.get(self.url("edit/"))
+        fields = response.context["form"].fields
+        self.assertEqual([n for n, f in fields.items() if not f.disabled], ["title"])
+
     def test_late_edit_cannot_replace_voted_options(self):
         self.vote(self.voter())
         data = {**form_data(), "options": ["x", "y"], "max_picks": 1}

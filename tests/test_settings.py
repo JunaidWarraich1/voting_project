@@ -41,6 +41,20 @@ class SettingsTests(SimpleTestCase):
         self.assertNotEqual(result.returncode, 0, f"{name}={value!r} was accepted")
         self.assertIn(f"ImproperlyConfigured: {name}", result.stderr)
 
+    def test_server_errors_are_logged_without_debug(self):
+        code = (
+            "import django, logging; django.setup(); "
+            "logging.getLogger('django.request').error('error-marker')"
+        )
+        result = subprocess.run(
+            [sys.executable, "-c", code],
+            cwd=settings.BASE_DIR,
+            env={**os.environ, **GOOD},
+            capture_output=True,
+            text=True,
+        )
+        self.assertIn("error-marker", result.stderr)
+
     def test_safe_by_default(self):
         result = load()
         self.assertEqual(

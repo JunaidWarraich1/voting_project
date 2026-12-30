@@ -37,3 +37,9 @@ jobs:
       - run: python manage.py test
       - run: python manage.py check --deploy --fail-level WARNING
       - run: pip-audit -r requirements.txt
+      - run: pip install -r requirements-browser.txt
+      - run: playwright install --with-deps chromium
+      - run: python manage.py test tests.test_browser
+        env:
+          BROWSER_TEST: "1"
+      - run: docker build -t voting .
