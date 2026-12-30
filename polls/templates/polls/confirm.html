@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ action }} poll{% endblock %}
+{% block content %}
+  <h1>{{ action }} "{{ poll.title }}"?</h1>
+  <p>This cannot be undone.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit">Yes, {{ action|lower }} it</button>
+  </form>
+  <p><a href="{% url 'poll-detail' poll.slug %}">Cancel</a></p>
+{% endblock %}

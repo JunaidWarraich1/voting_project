@@ -4,3 +4,15 @@ body {
   margin: 2rem auto;
   padding: 0 1rem;
 }
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+}
+
+.error,
+.errorlist {
+  color: #a40000;
+}

@@ -1,7 +1,7 @@
 # Community Voting & Polling App
 
-Under construction. So far: safe settings, security headers and the user model.
-There is no sign-up, login or poll yet.
+Under construction. So far: sign-up, login, logout, rate limits, safe settings and
+security headers. There are no polls yet.
 
 ## Setup on Windows (cmd.exe)
 
@@ -23,6 +23,16 @@ The same steps with `python3 -m venv .venv`, `source .venv/bin/activate` and `py
 ## Tests
 
     py manage.py test
+
+## Rate limits
+
+- Login: 5 tries per 15 minutes for one address and username, and 30 for one address.
+- Sign-up: 5 tries per hour for one address.
+
+Every try counts, including successful ones. People who share an address share these limits.
+The address is `REMOTE_ADDR`: behind a proxy, all visitors would look like one address, so
+proxy support must be added before deploying that way. Records older than 24 hours are
+deleted when the next try is counted.
 
 ## Settings
 

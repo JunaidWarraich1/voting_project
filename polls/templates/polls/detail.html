@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ poll.title }}{% endblock %}
+{% block content %}
+  <h1>{{ poll.title }}</h1>
+  {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+  {% if poll.is_closed %}
+    <p>This poll is closed.</p>
+  {% else %}
+    <p>Closes: {{ poll.closes_at }}</p>
+    {% if voted %}
+      <p>You have voted.</p>
+    {% elif needs_login %}
+      <p><a href="{% url 'login' %}?next={{ request.path|urlencode }}">Log in to vote</a></p>
+    {% else %}
+      <form method="post" action="{% url 'poll-vote' poll.slug %}">
+        {% csrf_token %}
+        {% if poll.type == "ranked" %}
+          <p>Give each option a different rank. 1 is the best.</p>
+          {% for option in options %}
+            <p><label>{{ option.text }}
+              <select name="rank_{{ option.pk }}">
+                <option value="">-</option>
+                {% for rank in ranks %}<option value="{{ rank }}"{% if rank == option.rank %} selected{% endif %}>{{ rank }}</option>{% endfor %}
+              </select>
+            </label></p>
+          {% endfor %}
+        {% else %}
+          {% if poll.type == "multiple" %}<p>Pick up to {{ poll.max_picks }}.</p>{% endif %}
+          {% for option in options %}
+            <p><label>
+              <input type="{% if poll.type == "single" %}radio{% else %}checkbox{% endif %}" name="choice" value="{{ option.pk }}"{% if option.checked %} checked{% endif %}>
+              {{ option.text }}
+            </label></p>
+          {% endfor %}
+        {% endif %}
+        <button type="submit">Vote</button>
+      </form>
+    {% endif %}
+  {% endif %}
+
+  {% if results %}
+    <h2>Results</h2>
+    <div{% if not poll.is_closed %} hx-get="{% url 'poll-results' poll.slug %}" hx-trigger="every 3s"{% endif %}>
+      {% include "polls/results.html" %}
+    </div>
+  {% endif %}
+
+  <h2>Share</h2>
+  <p><a href="{{ share_url }}">{{ share_url }}</a></p>
+  <p>Embed code:</p>
+  <pre>&lt;iframe src="{{ embed_url }}" width="400" height="300"&gt;&lt;/iframe&gt;</pre>
+
+  {% if user.pk == poll.owner_id %}
+    <p>
+      {% if not poll.is_closed %}
+        <a href="{% url 'poll-edit' poll.slug %}">Edit</a>
+        <a href="{% url 'poll-close' poll.slug %}">Close now</a>
+      {% endif %}
+      <a href="{% url 'poll-delete' poll.slug %}">Delete</a>
+    </p>
+  {% endif %}
+{% endblock %}

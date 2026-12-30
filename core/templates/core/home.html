@@ -1,13 +1,9 @@
-{% load static %}<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Community Voting</title>
-  <link rel="stylesheet" href="{% static 'core/site.css' %}">
-</head>
-<body>
+{% extends "base.html" %}
+{% block content %}
   <h1>Community Voting</h1>
-  <p>Polls are coming soon.</p>
-</body>
-</html>
+  {% if user.is_authenticated %}
+    <p><a href="{% url 'poll-create' %}">Create a poll</a></p>
+  {% else %}
+    <p>Log in to create a poll. To vote, open the link someone shared with you.</p>
+  {% endif %}
+{% endblock %}

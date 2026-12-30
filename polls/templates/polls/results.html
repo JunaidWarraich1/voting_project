@@ -1,0 +1,7 @@
+{% load bars %}
+<p>Voters: {{ results.voters }}</p>
+<ul>
+  {% for row in results.rows %}
+    <li>{{ row.text }}: {{ row.score }} {% if poll.type == "ranked" %}points{% else %}votes{% endif %}{% if row.tie %} (tie){% endif %}<br>{% percent_bar row.percent %}</li>
+  {% endfor %}
+</ul>
