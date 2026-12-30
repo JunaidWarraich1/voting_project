@@ -9,7 +9,7 @@ from django.test import Client, TestCase, TransactionTestCase
 from django.utils import timezone
 
 from accounts.models import User
-from polls import services, tokens
+from polls import services, tokens, views
 from polls.models import Ballot, BallotChoice, Poll
 from tests.test_accounts import PASSWORD, together
 
@@ -384,3 +384,23 @@ class FreezeTests(Base):
         services.close_poll(self.poll.pk)
         self.poll.refresh_from_db()
         self.assertEqual(self.poll.frozen_results["voters"], 1)
+
+
+class DeletedMeanwhileTests(Base):
+    def test_poll_deleted_during_an_action_gives_404(self):
+        self.client.force_login(self.owner)
+        real = views.get_poll
+
+        def deleted_just_after_reading(slug):
+            poll = real(slug)
+            Poll.objects.filter(pk=poll.pk).delete()
+            return poll
+
+        for part in ("vote/", "close/", "delete/", "edit/"):
+            with self.subTest(part=part):
+                self.poll = make_poll(self.owner)
+                client = self.voter() if part == "vote/" else self.client
+                data = {"choice": ids(self.poll)[0]} if part == "vote/" else form_data()
+                with mock.patch.object(views, "get_poll", deleted_just_after_reading):
+                    response = self.post(self.url(part), data, client)
+                self.assertEqual(response.status_code, 404)

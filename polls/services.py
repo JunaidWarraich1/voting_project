@@ -1,6 +1,7 @@
 """Every change locks the poll row first, so votes, edits and closing happen one at a time."""
 
 from django.db import IntegrityError, transaction
+from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
 from polls.models import Ballot, BallotChoice, Option, Poll
@@ -11,7 +12,8 @@ class VoteError(Exception):
 
 
 def locked(poll_id):
-    return Poll.objects.select_for_update().get(pk=poll_id)
+    # The poll may have been deleted a moment ago: answer 404, not a server error.
+    return get_object_or_404(Poll.objects.select_for_update(), pk=poll_id)
 
 
 def _save_options(poll, texts):
