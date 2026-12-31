@@ -16,6 +16,10 @@ load_dotenv(BASE_DIR / ".env")
 TESTING = sys.argv[1:2] == ["test"]
 
 DEBUG = os.environ.get("DEBUG", "") == "True"
+# Vercel sets VERCEL=1 itself. Only there are its proxy headers trusted.
+ON_VERCEL = os.environ.get("VERCEL") == "1"
+if ON_VERCEL:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECRET_KEY = env.secret_key()
 ALLOWED_HOSTS = env.allowed_hosts()
 CSRF_TRUSTED_ORIGINS = env.name_list("CSRF_TRUSTED_ORIGINS")

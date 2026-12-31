@@ -1,9 +1,25 @@
 {% extends "base.html" %}
 {% block content %}
   <h1>Community Voting</h1>
+  <p class="lead">Create a poll, share one link and watch the results update live.</p>
   {% if user.is_authenticated %}
-    <p><a href="{% url 'poll-create' %}">Create a poll</a></p>
+    <p><a class="button" href="{% url 'poll-create' %}">Create a poll</a></p>
   {% else %}
-    <p>Log in to create a poll. To vote, open the link someone shared with you.</p>
+    <p><a class="button" href="{% url 'signup' %}">Sign up to create a poll</a></p>
+    <p>To vote, open the link someone shared with you.</p>
   {% endif %}
+  <div class="cards">
+    <section class="card">
+      <h3>Pick one</h3>
+      <p>Each voter chooses a single option.</p>
+    </section>
+    <section class="card">
+      <h3>Pick several</h3>
+      <p>You decide how many options a voter may choose.</p>
+    </section>
+    <section class="card">
+      <h3>Rank all</h3>
+      <p>Voters put the options in order, and points decide the result.</p>
+    </section>
+  </div>
 {% endblock %}

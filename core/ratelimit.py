@@ -3,6 +3,7 @@
 import hashlib
 from datetime import timedelta
 
+from django.conf import settings
 from django.db import connection, transaction
 from django.utils import timezone
 
@@ -12,7 +13,9 @@ KEEP = timedelta(hours=24)
 
 
 def client_ip(request):
-    # Headers such as X-Forwarded-For can be faked, so they are not read.
+    # Visitors can fake these headers. Vercel overwrites X-Real-IP, so it is read only there.
+    if settings.ON_VERCEL and request.META.get("HTTP_X_REAL_IP"):
+        return request.META["HTTP_X_REAL_IP"]
     return request.META.get("REMOTE_ADDR", "")
 
 

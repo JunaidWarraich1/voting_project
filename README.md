@@ -67,7 +67,7 @@ Use `DEBUG=True` only on your own computer.
 
 ## Docker
 
-The server must speak HTTPS itself, because there is no proxy support (see "Limits").
+The server must speak HTTPS itself, because proxy support exists only for Vercel (see "Limits").
 Put these in a file such as `.env.production` (never commit it): `SECRET_KEY`,
 `DATABASE_URL` and `ALLOWED_HOSTS`. Inside a container `localhost` means the container
 itself, so give the database's real host name. Put `cert.pem` and `key.pem` in a `certs`
@@ -103,8 +103,8 @@ Other choices:
 
 - Anonymous voting is one vote per browser cookie. Clearing cookies, using a private window
   or a script allows more votes. The rate limit only slows this.
-- No proxy support. The client address is `REMOTE_ADDR`, so behind a proxy all visitors
-  would share the rate limits, and a proxy that ends HTTPS would cause a redirect loop.
+- Proxy headers are trusted only on Vercel. Behind any other proxy, all visitors would share
+  the rate limits, and a proxy that ends HTTPS would cause a redirect loop.
 - The vote form does not update itself when a poll closes while the page is open. A late
   vote is refused.
 - Django admin is not enabled. There are no password reset or account deletion pages.
